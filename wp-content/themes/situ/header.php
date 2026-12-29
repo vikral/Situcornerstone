@@ -3,7 +3,6 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="icon" href="<?= esc_url( situ_photo_url( get_theme_mod( 'custom_logo' ) ) ) ?>" type="image/webp">
     <?php wp_head(); ?>
 </head>
 <body <?php body_class( "container-1340px" ); ?>>
