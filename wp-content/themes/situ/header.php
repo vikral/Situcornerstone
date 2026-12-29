@@ -3,7 +3,6 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="icon" href="<?= esc_url( situ_photo_url( get_theme_mod( 'custom_logo' ) ) ) ?>" type="image/webp">
     <?php wp_head(); ?>
 </head>
 <body <?php body_class( "container-1340px" ); ?>>
@@ -46,7 +45,7 @@
                                             <a class="mobile-account" href="<?= esc_url( situ_account_url( is_user_logged_in() ? 'my-account' : 'log-in' ) ) ?>" aria-label="<?= is_user_logged_in() ? 'My account' : 'Log in' ?>">
                                                 <i class="fa fa-user-o" aria-hidden="true"></i>
                                             </a>
-                                            <button class="menu-toggle" type="button" aria-label="Menu" aria-controls="main-nav" aria-expanded="false"><i class="fa fa-bars"></i></button>
+                                            <button class="menu-toggle" type="button" aria-label="Menu" aria-controls="main-nav" aria-expanded="false"><span aria-hidden="true"></span></button>
                                             <?php situ_menu( "primary", "main-nav", "menuzord-menu menuzord-right" ); ?>
                                         </nav>
                                     </div>

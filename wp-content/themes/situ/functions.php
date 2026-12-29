@@ -2,6 +2,24 @@
 require_once __DIR__ . '/fields.php';
 require_once __DIR__ . '/media.php';
 require_once __DIR__ . '/account.php';
+if ( is_admin() ) {
+    require_once __DIR__ . '/slide-order.php';
+}
+
+function situ_default_site_icon() {
+    if ( has_site_icon() || is_customize_preview() ) {
+        return;
+    }
+    $icon = add_query_arg( 'ver', filemtime( __DIR__ . '/site-icon.png' ), get_theme_file_uri( 'site-icon.png' ) );
+    $touch_icon = add_query_arg( 'ver', filemtime( __DIR__ . '/apple-touch-icon.png' ), get_theme_file_uri( 'apple-touch-icon.png' ) );
+    ?>
+    <link rel="icon" href="<?= esc_url( $icon ) ?>" type="image/png" sizes="64x64">
+    <link rel="apple-touch-icon" href="<?= esc_url( $touch_icon ) ?>" sizes="180x180">
+    <?php
+}
+add_action( 'wp_head', 'situ_default_site_icon' );
+add_action( 'login_head', 'situ_default_site_icon' );
+add_action( 'admin_head', 'situ_default_site_icon' );
 
 function situ_flipbook() {
     $id = absint( get_post_meta( get_the_ID(), 'situ_pdf', true ) );
@@ -27,15 +45,17 @@ add_action( 'wp_enqueue_scripts', function () {
     $folder = get_template_directory();
     $css = filemtime( $folder . '/site.min.css' );
     wp_enqueue_style( 'situ-site', $url . '/site.min.css', array(), $css );
-    if ( filemtime( $folder . '/style.css' ) > $css ) {
-        wp_enqueue_style( 'situ-overrides', get_stylesheet_uri(), array( 'situ-site' ), filemtime( $folder . '/style.css' ) );
+    wp_enqueue_style( 'situ-overrides', get_stylesheet_uri(), array( 'situ-site' ), filemtime( $folder . '/style.css' ) );
+    wp_enqueue_script( 'situ-site', $url . '/home.min.js', array(), filemtime( $folder . '/home.min.js' ), true );
+    if ( is_front_page() && isset( wp_scripts()->registered['jquery-core'] ) ) {
+        // The hero works independently of the galleries further down the page.
+        $jquery = wp_scripts()->registered['jquery-core'];
+        $gallery_scripts = array(
+            'jquery' => add_query_arg( 'ver', $jquery->ver, site_url( $jquery->src ) ),
+            'owl'    => add_query_arg( 'ver', '2.3.4', $url . '/owl.carousel.min.js' ),
+        );
+        wp_add_inline_script( 'situ-site', 'const situGalleryScripts = ' . wp_json_encode( $gallery_scripts ) . ';', 'before' );
     }
-    $dependencies = array();
-    if ( is_front_page() ) {
-        wp_enqueue_script( 'situ-carousel', $url . '/owl.carousel.min.js', array( 'jquery' ), '2.3.4', true );
-        $dependencies[] = 'situ-carousel';
-    }
-    wp_enqueue_script( 'situ-site', $url . '/home.min.js', $dependencies, filemtime( $folder . '/home.min.js' ), true );
     $page = get_queried_object();
     if ( $page instanceof WP_Post && ! get_post_meta( $page->ID, 'situ_pdf', true ) && ! has_shortcode( $page->post_content, 'dflip' ) ) {
         wp_dequeue_script( 'dflip-script' );

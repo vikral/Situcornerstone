@@ -23,7 +23,7 @@ $photos = situ_gallery();
                                 <div class="icon-wrapper">
                                     <a href="<?= esc_url( get_permalink( $service ) ) ?>" class="icon icon-type-font-icon icon-lg icon-dark icon-circled">
                                         <?php if ( $icon ) : ?>
-                                            <img class="pt-20" src="<?= esc_url( $icon ) ?>" alt="">
+                                            <img class="pt-20" src="<?= esc_url( $icon ) ?>" loading="lazy" alt="">
                                         <?php else : ?>
                                             <i class="fa fa-<?= esc_attr( situ_field( 'card_symbol', $service->ID ) ) ?>"></i>
                                         <?php endif; ?>
@@ -132,7 +132,7 @@ $photos = situ_gallery();
                                                             <div class="col-md-6 col-lg-6">
                                                                 <div class="tm-sc tm-sc-icon-box icon-box icon-top tm-iconbox-icontype-font-icon iconbox-theme-colored1 icon-position-icon-top mb-md-50">
                                                                     <div class="icon-box-wrapper">
-                                                                        <div class="icon-wrapper"> <a class="icon icon-type-font-icon icon-lg icon-dark icon-circled"> <img class="pt-20" src="<?= esc_url( situ_image( "expert_image" ) ) ?>"> </a></div>
+                                                                        <div class="icon-wrapper"> <a class="icon icon-type-font-icon icon-lg icon-dark icon-circled"> <img class="pt-20" src="<?= esc_url( situ_image( "expert_image" ) ) ?>" loading="lazy" alt=""> </a></div>
                                                                         <div class="icon-text">
                                                                             <h5 class="icon-box-title mt-0"> <?= esc_html( situ_field( "expert_title" ) ) ?></h5>
                                                                         </div>
@@ -142,7 +142,7 @@ $photos = situ_gallery();
                                                             <div class="col-md-6 col-lg-6">
                                                                 <div class="tm-sc tm-sc-icon-box icon-box icon-top tm-iconbox-icontype-font-icon iconbox-theme-colored1 icon-position-icon-top">
                                                                     <div class="icon-box-wrapper">
-                                                                        <div class="icon-wrapper"> <a class="icon icon-type-font-icon icon-lg icon-dark icon-circled"> <img src="<?= esc_url( situ_image( "results_image" ) ) ?>" class="pt-20"> </a></div>
+                                                                        <div class="icon-wrapper"> <a class="icon icon-type-font-icon icon-lg icon-dark icon-circled"> <img src="<?= esc_url( situ_image( "results_image" ) ) ?>" class="pt-20" loading="lazy" alt=""> </a></div>
                                                                         <div class="icon-text">
                                                                             <h5 class="icon-box-title mt-0"><?= esc_html( situ_field( "results_title" ) ) ?></h5>
                                                                         </div>

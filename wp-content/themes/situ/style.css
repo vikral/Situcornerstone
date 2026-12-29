@@ -5,6 +5,13 @@ Author URI: https://digitlad.com/
 Version: 1.0
 */
 
+/* Use the small icon font for common controls and the full font for custom service icons. */
+@font-face {
+    font-family: FontAwesome;
+    src: url("fonts/fonts/situ-icons.woff2") format("woff2");
+    unicode-range: U+F003, U+F04B-F04C, U+F095, U+F09A, U+F0C9, U+F0D1, U+F104-F106, U+F132, U+F167, U+F16D, U+F178, U+F232, U+F278, U+F2C0;
+}
+
 .header-nav-wrapper {
     background: white;
     z-index: 100;
@@ -74,7 +81,8 @@ Version: 1.0
 }
 .hero-content p {
     margin: 0;
-    max-width: 510px;
+    max-width: min(100%, clamp(510px, 58vw, 650px));
+    overflow-wrap: anywhere;
     color: white;
     font-size: clamp(16px, 1.3vw, 19px);
     line-height: 1.55;
@@ -383,13 +391,33 @@ Version: 1.0
         font-size: 18px;
     }
     .menu-toggle {
-        display: block;
+        display: grid;
+        place-items: center;
+        width: 42px;
+        height: 42px;
+        padding: 0;
         background: transparent;
         color: #102248;
-        font-size: 24px;
         border: 0;
         cursor: pointer;
     }
+    .menu-toggle span, .menu-toggle span::before, .menu-toggle span::after {
+        width: 23px;
+        height: 3px;
+        border-radius: 2px;
+        background: currentColor;
+    }
+    .menu-toggle span { position: relative; }
+    .menu-toggle span::before, .menu-toggle span::after {
+        content: "";
+        position: absolute;
+        left: 0;
+    }
+    .menu-toggle span::before { transform: translateY(-7px); }
+    .menu-toggle span::after { transform: translateY(7px); }
+    .menu-toggle[aria-expanded="true"] span { background: transparent; }
+    .menu-toggle[aria-expanded="true"] span::before { transform: rotate(45deg); }
+    .menu-toggle[aria-expanded="true"] span::after { transform: rotate(-45deg); }
     #main-nav {
         display: none;
         position: absolute;
@@ -425,6 +453,30 @@ Version: 1.0
 .footer-bottom .footer-paragraph { color: #fff; }
 footer#footer .footer-bottom .footer-paragraph a:not(.social-link) { color: #fff; }
 .footer-bottom .footer-paragraph a:hover { text-decoration: underline; }
+.footer-bottom .footer-credit { text-align: left; }
+@media (min-width: 768px) {
+    .footer-bottom .footer-credit { text-align: right; }
+}
+
+@media (max-width: 767px) {
+    #footer .widget-contact-info,
+    #footer .widget-social-list-custom {
+        text-align: center;
+    }
+    #footer .widget-contact-info .contact-info .description,
+    #footer .widget-social-list-custom {
+        margin-left: 0;
+    }
+    #footer .widget-social-list-custom .styled-icons {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+    }
+    #footer .widget-social-list-custom .social-link {
+        margin-right: 0;
+    }
+}
 .situ-flipbook {
     display: flex;
     align-items: center;

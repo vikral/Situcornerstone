@@ -32,6 +32,10 @@ The repository includes WordPress 7.2, the theme, plugins and uploaded media. Wo
 | Contact | The homepage includes a contact form. Add `[situ_contact]` to a separate contact page if needed. Submissions appear as private entries under **Contact messages**. |
 | Accounts | Create pages with the slugs `log-in`, `forgot-password` and `my-account`. Add `[situ_login]` to the first two pages. The theme handles access to `my-account`. Password reset emails require working WordPress mail delivery. |
 
+## Apply the site content updates
+
+For an existing Situ site with the original pages, slides and menus, run `php scripts/apply-site-content.php --check` from the repository root to preview changes. After backing up the target database, run `php scripts/apply-site-content.php --apply` to update the contact details, experience heading, service pages, menus, related links and homepage slide order. The script uses the target site's WordPress IDs and URLs. It moves EP Certificates to drafts and replaces Parcel Delivery with Solar Electricity Systems.
+
 ## Theme development
 
 - [front-page.php](wp-content/themes/situ/front-page.php) assembles the homepage. [fields.php](wp-content/themes/situ/fields.php) defines the custom fields.

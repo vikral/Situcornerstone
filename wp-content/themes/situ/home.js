@@ -11,30 +11,59 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     const toggle = document.querySelector('.menu-toggle');
     const menu = document.querySelector('#main-nav');
-    if (menu) {
-        toggle.addEventListener('click', function () {
-            const open = menu.classList.toggle('open');
-            this.setAttribute('aria-expanded', open);
-        });
-        document.querySelectorAll('#main-nav > li.menu-item-has-children > a').forEach(link => link.addEventListener('click', function (event) {
-            if (this.getAttribute('href') !== '#' && window.innerWidth >= 1200) return;
-            event.preventDefault();
-            const item = this.parentElement;
-            for (const sibling of menu.children) {
-                if (sibling !== item) sibling.classList.remove('open');
+    if (menu && toggle) {
+        const mobile = window.matchMedia('(max-width: 1199px)');
+        const links = menu.querySelectorAll(':scope > li.menu-item-has-children > a');
+
+        function setSubmenu(activeLink) {
+            links.forEach(link => {
+                const open = link === activeLink;
+                link.parentElement.classList.toggle('open', open);
+                if (mobile.matches) link.setAttribute('aria-expanded', open);
+                else link.removeAttribute('aria-expanded');
+            });
+        }
+
+        function setMenu(open) {
+            menu.classList.toggle('open', open);
+            toggle.setAttribute('aria-expanded', open);
+            if (!open) setSubmenu(null);
+        }
+
+        toggle.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
+        links.forEach(link => link.addEventListener('click', event => {
+            if (!mobile.matches) {
+                if (link.getAttribute('href') === '#') event.preventDefault();
+                return;
             }
-            item.classList.toggle('open');
+            event.preventDefault();
+            setSubmenu(link.parentElement.classList.contains('open') ? null : link);
         }));
+
+        function dismissOutside(event) {
+            if (!menu.classList.contains('open') || toggle.contains(event.target)) return;
+            // Keep the target in place until its click fires, especially for the next menu item.
+            if (!menu.contains(event.target)) setMenu(false);
+        }
+        document.addEventListener('pointerdown', dismissOutside);
+        document.addEventListener('focusin', dismissOutside);
+        document.addEventListener('keydown', event => {
+            if (event.key !== 'Escape' || !menu.classList.contains('open')) return;
+            setMenu(false);
+            toggle.focus();
+        });
+        mobile.addEventListener('change', () => setMenu(false));
+        setMenu(false);
     }
 
-    const backgrounds = new IntersectionObserver(entries => {
-        entries.forEach(({target, isIntersecting}) => {
-            if (!isIntersecting) return;
-            target.style.backgroundImage = 'url("' + target.dataset.tmBgImg + '")';
-            backgrounds.unobserve(target);
-        });
-    }, {rootMargin: '50px'});
-    document.querySelectorAll('[data-tm-bg-img]').forEach(el => backgrounds.observe(el));
+    document.querySelectorAll('[data-tm-bg-img]').forEach(el => {
+        const card = el.closest('.icon-box') || el;
+        const showBackground = () => {
+            el.style.backgroundImage = 'url("' + el.dataset.tmBgImg + '")';
+        };
+        card.addEventListener('pointerenter', showBackground, {once: true});
+        card.addEventListener('focusin', showBackground, {once: true});
+    });
     const photos = new IntersectionObserver(entries => {
         entries.forEach(({target, isIntersecting}) => {
             if (!isIntersecting) return;
@@ -43,8 +72,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }, {rootMargin: '350px'});
     document.querySelectorAll('.service-block .thumb').forEach(el => photos.observe(el));
-    const galleries = document.querySelectorAll('.owl-carousel');
-    galleries.forEach(function (gallery) {
+    function initGallery(gallery) {
         const count = gallery.classList.contains('tm-owl-carousel-4col') ? 4 : 3;
         window.jQuery(gallery).owlCarousel({
             loop: gallery.children.length > count,
@@ -55,7 +83,37 @@ document.addEventListener('DOMContentLoaded', () => {
             nav: false,
             responsive: {0: {items: 1}, 768: {items: 2}, 992: {items: count}}
         });
-    });
+    }
+
+    function loadScript(src) {
+        return new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = src;
+            script.onload = resolve;
+            script.onerror = reject;
+            document.head.append(script);
+        });
+    }
+
+    const galleries = document.querySelectorAll('.owl-carousel');
+    if (galleries.length && typeof situGalleryScripts !== 'undefined') {
+        let ready;
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(({target, isIntersecting}) => {
+                if (!isIntersecting) return;
+                observer.unobserve(target);
+                if (!ready) {
+                    ready = window.jQuery ? Promise.resolve() : loadScript(situGalleryScripts.jquery);
+                    ready = ready.then(() => {
+                        if (!window.jQuery.fn.owlCarousel) return loadScript(situGalleryScripts.owl);
+                    });
+                }
+                // Keep the CSS gallery available if the scripts cannot load.
+                ready.then(() => initGallery(target)).catch(() => {});
+            });
+        }, {rootMargin: '900px'});
+        galleries.forEach(gallery => observer.observe(gallery));
+    }
 
     const navigation = document.querySelector('.header-nav-wrapper');
     const header = navigation.parentElement;
@@ -83,7 +141,10 @@ document.addEventListener('DOMContentLoaded', () => {
     function schedule() {
         clearTimeout(timer);
         if (!paused && !document.hidden && !hero.matches(':hover, :focus-within')) {
-            timer = setTimeout(() => show(active + 1), 8000);
+            timer = setTimeout(() => {
+                loadPhoto(slides[(active + 1) % slides.length]);
+                timer = setTimeout(() => show(active + 1), 2000);
+            }, 6000);
         }
     }
     function loadPhoto(slide) {
@@ -130,6 +191,5 @@ document.addEventListener('DOMContentLoaded', () => {
     }, {passive: true});
     ['mouseenter', 'mouseleave', 'focusin', 'focusout'].forEach(event => hero.addEventListener(event, schedule));
     document.addEventListener('visibilitychange', schedule);
-    window.setTimeout(() => slides.forEach(loadPhoto), 3000);
     updatePause();
 });
