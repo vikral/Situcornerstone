@@ -11,20 +11,49 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     const toggle = document.querySelector('.menu-toggle');
     const menu = document.querySelector('#main-nav');
-    if (menu) {
-        toggle.addEventListener('click', function () {
-            const open = menu.classList.toggle('open');
-            this.setAttribute('aria-expanded', open);
-        });
-        document.querySelectorAll('#main-nav > li.menu-item-has-children > a').forEach(link => link.addEventListener('click', function (event) {
-            if (this.getAttribute('href') !== '#' && window.innerWidth >= 1200) return;
-            event.preventDefault();
-            const item = this.parentElement;
-            for (const sibling of menu.children) {
-                if (sibling !== item) sibling.classList.remove('open');
+    if (menu && toggle) {
+        const mobile = window.matchMedia('(max-width: 1199px)');
+        const links = menu.querySelectorAll(':scope > li.menu-item-has-children > a');
+
+        function setSubmenu(activeLink) {
+            links.forEach(link => {
+                const open = link === activeLink;
+                link.parentElement.classList.toggle('open', open);
+                if (mobile.matches) link.setAttribute('aria-expanded', open);
+                else link.removeAttribute('aria-expanded');
+            });
+        }
+
+        function setMenu(open) {
+            menu.classList.toggle('open', open);
+            toggle.setAttribute('aria-expanded', open);
+            if (!open) setSubmenu(null);
+        }
+
+        toggle.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
+        links.forEach(link => link.addEventListener('click', event => {
+            if (!mobile.matches) {
+                if (link.getAttribute('href') === '#') event.preventDefault();
+                return;
             }
-            item.classList.toggle('open');
+            event.preventDefault();
+            setSubmenu(link.parentElement.classList.contains('open') ? null : link);
         }));
+
+        function dismissOutside(event) {
+            if (!menu.classList.contains('open') || toggle.contains(event.target)) return;
+            // Keep the target in place until its click fires, especially for the next menu item.
+            if (!menu.contains(event.target)) setMenu(false);
+        }
+        document.addEventListener('pointerdown', dismissOutside);
+        document.addEventListener('focusin', dismissOutside);
+        document.addEventListener('keydown', event => {
+            if (event.key !== 'Escape' || !menu.classList.contains('open')) return;
+            setMenu(false);
+            toggle.focus();
+        });
+        mobile.addEventListener('change', () => setMenu(false));
+        setMenu(false);
     }
 
     document.querySelectorAll('[data-tm-bg-img]').forEach(el => {

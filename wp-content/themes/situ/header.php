@@ -45,7 +45,7 @@
                                             <a class="mobile-account" href="<?= esc_url( situ_account_url( is_user_logged_in() ? 'my-account' : 'log-in' ) ) ?>" aria-label="<?= is_user_logged_in() ? 'My account' : 'Log in' ?>">
                                                 <i class="fa fa-user-o" aria-hidden="true"></i>
                                             </a>
-                                            <button class="menu-toggle" type="button" aria-label="Menu" aria-controls="main-nav" aria-expanded="false"><i class="fa fa-bars"></i></button>
+                                            <button class="menu-toggle" type="button" aria-label="Menu" aria-controls="main-nav" aria-expanded="false"><span aria-hidden="true"></span></button>
                                             <?php situ_menu( "primary", "main-nav", "menuzord-menu menuzord-right" ); ?>
                                         </nav>
                                     </div>

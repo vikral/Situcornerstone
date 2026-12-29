@@ -391,13 +391,33 @@ Version: 1.0
         font-size: 18px;
     }
     .menu-toggle {
-        display: block;
+        display: grid;
+        place-items: center;
+        width: 42px;
+        height: 42px;
+        padding: 0;
         background: transparent;
         color: #102248;
-        font-size: 24px;
         border: 0;
         cursor: pointer;
     }
+    .menu-toggle span, .menu-toggle span::before, .menu-toggle span::after {
+        width: 23px;
+        height: 3px;
+        border-radius: 2px;
+        background: currentColor;
+    }
+    .menu-toggle span { position: relative; }
+    .menu-toggle span::before, .menu-toggle span::after {
+        content: "";
+        position: absolute;
+        left: 0;
+    }
+    .menu-toggle span::before { transform: translateY(-7px); }
+    .menu-toggle span::after { transform: translateY(7px); }
+    .menu-toggle[aria-expanded="true"] span { background: transparent; }
+    .menu-toggle[aria-expanded="true"] span::before { transform: rotate(45deg); }
+    .menu-toggle[aria-expanded="true"] span::after { transform: rotate(-45deg); }
     #main-nav {
         display: none;
         position: absolute;
