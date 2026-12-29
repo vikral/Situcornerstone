@@ -453,6 +453,10 @@ Version: 1.0
 .footer-bottom .footer-paragraph { color: #fff; }
 footer#footer .footer-bottom .footer-paragraph a:not(.social-link) { color: #fff; }
 .footer-bottom .footer-paragraph a:hover { text-decoration: underline; }
+.footer-bottom .footer-credit { text-align: left; }
+@media (min-width: 768px) {
+    .footer-bottom .footer-credit { text-align: right; }
+}
 
 @media (max-width: 767px) {
     #footer .widget-contact-info,

@@ -49,13 +49,13 @@ $copyright = preg_replace( '/^(©\s*)\d{4}\b/u', '${1}' . wp_date( 'Y' ), situ_f
             <div class="footer-bottom" data-tm-bg-color="#102248">
                 <div class="container">
                     <div class="row pt-20 pb-20">
-                        <div class="col-sm-6">
+                        <div class="col-md-6">
                             <div class="footer-paragraph">
                                 <?= esc_html( $copyright ) ?>
                             </div>
                         </div>
-                        <div class="col-sm-6">
-                            <div class="footer-paragraph text-right">
+                        <div class="col-md-6">
+                            <div class="footer-paragraph footer-credit">
                                 <a href="https://digitlad.com/"><?= esc_html( situ_field( "credit" ) ) ?></a>
                             </div>
                         </div>
