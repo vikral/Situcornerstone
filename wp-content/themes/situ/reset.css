@@ -1,0 +1,30 @@
+body.login {
+    background: #f1f4f8;
+    color: #102248;
+    font-family: system-ui, sans-serif;
+}
+.login #login {
+    width: min(420px, calc(100% - 40px));
+    padding-top: 6vh;
+}
+.login h1 a {
+    background: none;
+    width: auto;
+    height: auto;
+    font-size: 24px;
+    line-height: 1.5;
+    color: #102248;
+    text-indent: 0;
+    text-decoration: none;
+    font-weight: 700;
+}
+.login form {
+    border: 0;
+    border-radius: 12px;
+    padding: 28px;
+    box-shadow: 0 12px 30px #10224815;
+}
+.login form .input { border: 1px solid #b8c2d1; font-size: 18px; }
+.login .button-primary { background: #102248; border-color: #102248; }
+.login .button-primary:hover { background: #26477a; }
+.login #nav a, .login #backtoblog a { color: #102248; }

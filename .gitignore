@@ -1,0 +1,15 @@
+/wp-config.php
+.env
+.env.*
+*.log
+*.sql
+*.sql.gz
+*.wpress
+*.wowm
+/wp-content/ai1wm-backups/
+/wp-content/wowm-backups/
+/wp-content/upgrade/
+/wp-content/cache/
+node_modules/
+/situ-perf/baseline*.png
+/situ-perf/baseline.json

@@ -1,0 +1,9 @@
+{
+  "dependencies": {
+    "clean-css": "^5.3.3",
+    "playwright-core": "^1.57.0",
+    "sharp": "^0.34.5",
+    "subset-font": "^2.10.0",
+    "terser": "^5.51.4"
+  }
+}

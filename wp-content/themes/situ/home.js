@@ -1,0 +1,135 @@
+document.addEventListener('DOMContentLoaded', () => {
+    const reveal = document.querySelector('.password-toggle');
+    if (reveal) {
+        reveal.addEventListener('click', () => {
+            const field = document.getElementById('situ-password');
+            const visible = field.type === 'password';
+            field.type = visible ? 'text' : 'password';
+            reveal.textContent = visible ? 'Hide' : 'Show';
+            reveal.setAttribute('aria-pressed', visible);
+        });
+    }
+    const toggle = document.querySelector('.menu-toggle');
+    const menu = document.querySelector('#main-nav');
+    if (menu) {
+        toggle.addEventListener('click', function () {
+            const open = menu.classList.toggle('open');
+            this.setAttribute('aria-expanded', open);
+        });
+        document.querySelectorAll('#main-nav > li.menu-item-has-children > a').forEach(link => link.addEventListener('click', function (event) {
+            if (this.getAttribute('href') !== '#' && window.innerWidth >= 1200) return;
+            event.preventDefault();
+            const item = this.parentElement;
+            for (const sibling of menu.children) {
+                if (sibling !== item) sibling.classList.remove('open');
+            }
+            item.classList.toggle('open');
+        }));
+    }
+
+    const backgrounds = new IntersectionObserver(entries => {
+        entries.forEach(({target, isIntersecting}) => {
+            if (!isIntersecting) return;
+            target.style.backgroundImage = 'url("' + target.dataset.tmBgImg + '")';
+            backgrounds.unobserve(target);
+        });
+    }, {rootMargin: '50px'});
+    document.querySelectorAll('[data-tm-bg-img]').forEach(el => backgrounds.observe(el));
+    const photos = new IntersectionObserver(entries => {
+        entries.forEach(({target, isIntersecting}) => {
+            if (!isIntersecting) return;
+            loadPhoto(target);
+            photos.unobserve(target);
+        });
+    }, {rootMargin: '350px'});
+    document.querySelectorAll('.service-block .thumb').forEach(el => photos.observe(el));
+    const galleries = document.querySelectorAll('.owl-carousel');
+    galleries.forEach(function (gallery) {
+        const count = gallery.classList.contains('tm-owl-carousel-4col') ? 4 : 3;
+        window.jQuery(gallery).owlCarousel({
+            loop: gallery.children.length > count,
+            autoplay: true,
+            autoplayTimeout: 6000,
+            autoplayHoverPause: true,
+            dots: false,
+            nav: false,
+            responsive: {0: {items: 1}, 768: {items: 2}, 992: {items: count}}
+        });
+    });
+
+    const navigation = document.querySelector('.header-nav-wrapper');
+    const header = navigation.parentElement;
+    const backToTop = document.querySelector('.scrollToTop');
+    function resizeHeader() {
+        header.style.height = navigation.offsetHeight + 'px';
+    }
+    resizeHeader();
+    window.addEventListener('scroll', () => {
+        navigation.classList.toggle('fixed-top', header.getBoundingClientRect().top < 0);
+        backToTop.style.display = window.scrollY > 400 ? 'block' : 'none';
+    }, {passive: true});
+    window.addEventListener('resize', resizeHeader);
+    document.fonts.ready.then(resizeHeader);
+
+    const hero = document.querySelector('.situ-hero');
+    if (!hero || !hero.querySelector('.hero-controls')) return;
+    const slides = hero.querySelectorAll('.hero-slide');
+    const indicators = hero.querySelectorAll('.hero-pagination button');
+    const pause = hero.querySelector('.hero-pause');
+    let active = 0;
+    let paused = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let timer;
+
+    function schedule() {
+        clearTimeout(timer);
+        if (!paused && !document.hidden && !hero.matches(':hover, :focus-within')) {
+            timer = setTimeout(() => show(active + 1), 8000);
+        }
+    }
+    function loadPhoto(slide) {
+        const template = slide.querySelector('template');
+        if (template) template.replaceWith(template.content);
+    }
+    function show(index) {
+        active = (index + slides.length) % slides.length;
+        loadPhoto(slides[active]);
+        slides.forEach((slide, position) => {
+            const selected = position === active;
+            slide.classList.toggle('is-active', selected);
+            slide.inert = !selected;
+            slide.setAttribute('aria-hidden', !selected);
+            indicators[position].setAttribute('aria-current', selected);
+        });
+        schedule();
+    }
+    function updatePause() {
+        pause.setAttribute('aria-label', paused ? 'Play slideshow' : 'Pause slideshow');
+        pause.firstElementChild.className = paused ? 'fa fa-play' : 'fa fa-pause';
+        schedule();
+    }
+    pause.addEventListener('click', () => {
+        paused = !paused;
+        updatePause();
+    });
+    indicators.forEach((button, index) => button.addEventListener('click', () => show(index)));
+    hero.querySelector('.hero-prev').addEventListener('click', () => show(active - 1));
+    hero.querySelector('.hero-next').addEventListener('click', () => show(active + 1));
+    hero.addEventListener('keydown', event => {
+        if (event.key === 'ArrowLeft') show(active - 1);
+        if (event.key === 'ArrowRight') show(active + 1);
+    });
+    let touchStart;
+    hero.addEventListener('touchstart', event => {
+        touchStart = event.touches[0];
+    }, {passive: true});
+    hero.addEventListener('touchend', event => {
+        const touch = event.changedTouches[0];
+        const dx = touch.clientX - touchStart.clientX;
+        const dy = touch.clientY - touchStart.clientY;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) show(active + (dx < 0 ? 1 : -1));
+    }, {passive: true});
+    ['mouseenter', 'mouseleave', 'focusin', 'focusout'].forEach(event => hero.addEventListener(event, schedule));
+    document.addEventListener('visibilitychange', schedule);
+    window.setTimeout(() => slides.forEach(loadPhoto), 3000);
+    updatePause();
+});
